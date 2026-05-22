@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Okno Pro — Расчёт</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dim: #8a6e2f;
+    --cream: #F5F0E8;
+    --cream-dark: #EDE5D4;
+    --dark: #1A1710;
+    --dark2: #2C2820;
+    --dark3: #3D3830;
+    --text: #1A1710;
+    --text-muted: #6B6050;
+    --border: rgba(201,168,76,0.25);
+    --radius: 12px;
+  }
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+font-family: ‘Jost’, sans-serif;
+background: var(–cream);
+color: var(–text);
+min-height: 100vh;
+}
+
+/* ───── HEADER ───── */
+.header {
+background: var(–dark);
+padding: 18px 20px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+position: sticky;
+top: 0;
+z-index: 100;
+border-bottom: 1px solid var(–gold-dim);
+}
+.logo {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 22px;
+font-weight: 700;
+color: var(–gold);
+letter-spacing: 0.04em;
+}
+.logo span { color: #fff; font-weight: 400; }
+.header-badge {
+font-size: 11px;
+color: var(–gold-dim);
+letter-spacing: 0.1em;
+text-transform: uppercase;
+}
+
+/* ───── SCREENS ───── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ───── MASTER SCREEN ───── */
+.master-wrap { padding: 20px 16px 100px; max-width: 600px; margin: 0 auto; }
+
+.section-title {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 13px;
+font-weight: 600;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+color: var(–gold);
+margin: 24px 0 12px;
+}
+
+/* Client info */
+.client-card {
+background: var(–dark);
+border-radius: var(–radius);
+padding: 16px;
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+border: 1px solid var(–border);
+}
+.client-card .full-width { grid-column: 1 / -1; }
+
+.field-label {
+font-size: 11px;
+font-weight: 500;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(–gold-dim);
+margin-bottom: 6px;
+}
+.field-input {
+background: rgba(255,255,255,0.06);
+border: 1px solid rgba(201,168,76,0.2);
+border-radius: 8px;
+padding: 10px 12px;
+font-family: ‘Jost’, sans-serif;
+font-size: 14px;
+color: #fff;
+width: 100%;
+outline: none;
+transition: border-color 0.2s;
+}
+.field-input::placeholder { color: rgba(255,255,255,0.25); }
+.field-input:focus { border-color: var(–gold); }
+
+/* Work items */
+.work-list { display: flex; flex-direction: column; gap: 10px; }
+
+.work-item {
+background: #fff;
+border-radius: var(–radius);
+border: 1px solid var(–border);
+overflow: hidden;
+transition: box-shadow 0.2s;
+}
+.work-item:focus-within { box-shadow: 0 4px 20px rgba(201,168,76,0.15); }
+
+.work-item-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 12px 14px;
+cursor: pointer;
+user-select: none;
+gap: 10px;
+}
+.work-item-name {
+font-size: 14px;
+font-weight: 500;
+color: var(–text);
+flex: 1;
+}
+.work-item-price {
+font-size: 13px;
+font-weight: 600;
+color: var(–gold-dim);
+white-space: nowrap;
+}
+.work-item-price.has-value { color: var(–gold); }
+
+.work-item-body {
+padding: 0 14px 14px;
+display: none;
+grid-template-columns: 1fr 1fr 1fr;
+gap: 10px;
+}
+.work-item-body.open { display: grid; }
+
+.qty-field {
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+.qty-label {
+font-size: 10px;
+font-weight: 500;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(–text-muted);
+}
+.qty-input {
+background: var(–cream);
+border: 1px solid var(–cream-dark);
+border-radius: 8px;
+padding: 8px 10px;
+font-family: ‘Jost’, sans-serif;
+font-size: 14px;
+font-weight: 500;
+color: var(–text);
+width: 100%;
+outline: none;
+text-align: center;
+transition: border-color 0.2s;
+}
+.qty-input:focus { border-color: var(–gold); background: #fff; }
+
+/* Toggle checkbox */
+.toggle-row {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 10px 14px;
+cursor: pointer;
+}
+.toggle-box {
+width: 20px; height: 20px;
+border-radius: 6px;
+border: 2px solid var(–cream-dark);
+display: flex; align-items: center; justify-content: center;
+flex-shrink: 0;
+transition: all 0.2s;
+}
+.toggle-box.checked {
+background: var(–gold);
+border-color: var(–gold);
+}
+.toggle-box.checked::after {
+content: ‘’;
+width: 10px; height: 6px;
+border-left: 2px solid #fff;
+border-bottom: 2px solid #fff;
+transform: rotate(-45deg) translateY(-1px);
+display: block;
+}
+.toggle-name { font-size: 14px; font-weight: 500; }
+.toggle-price {
+margin-left: auto;
+font-size: 13px;
+font-weight: 600;
+color: var(–gold-dim);
+}
+
+/* Add custom work */
+.add-btn {
+display: flex;
+align-items: center;
+gap: 8px;
+background: none;
+border: 1px dashed var(–border);
+border-radius: var(–radius);
+padding: 12px 16px;
+color: var(–gold-dim);
+font-family: ‘Jost’, sans-serif;
+font-size: 13px;
+font-weight: 500;
+cursor: pointer;
+width: 100%;
+transition: all 0.2s;
+letter-spacing: 0.03em;
+}
+.add-btn:hover { border-color: var(–gold); color: var(–gold); background: rgba(201,168,76,0.05); }
+.add-btn svg { flex-shrink: 0; }
+
+/* Total bar */
+.total-bar {
+position: fixed;
+bottom: 0; left: 0; right: 0;
+background: var(–dark);
+border-top: 1px solid var(–gold-dim);
+padding: 16px 20px;
+z-index: 50;
+}
+.total-inner {
+max-width: 600px;
+margin: 0 auto;
+display: flex;
+align-items: center;
+gap: 14px;
+}
+.total-sum {
+flex: 1;
+}
+.total-label {
+font-size: 11px;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(–gold-dim);
+}
+.total-value {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 26px;
+font-weight: 700;
+color: var(–gold);
+line-height: 1.1;
+}
+.send-btn {
+background: var(–gold);
+color: var(–dark);
+border: none;
+border-radius: 10px;
+padding: 12px 20px;
+font-family: ‘Jost’, sans-serif;
+font-size: 13px;
+font-weight: 600;
+cursor: pointer;
+white-space: nowrap;
+letter-spacing: 0.04em;
+transition: all 0.2s;
+display: flex;
+align-items: center;
+gap: 7px;
+}
+.send-btn:hover { background: var(–gold-light); }
+.send-btn:active { transform: scale(0.97); }
+
+/* ───── SEND MODAL ───── */
+.modal-overlay {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(10,9,7,0.75);
+z-index: 200;
+align-items: flex-end;
+justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+background: var(–dark);
+border-radius: 20px 20px 0 0;
+padding: 28px 20px 40px;
+width: 100%;
+max-width: 600px;
+border-top: 1px solid var(–gold-dim);
+animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+.modal-title {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 22px;
+font-weight: 700;
+color: var(–gold);
+margin-bottom: 6px;
+}
+.modal-sub {
+font-size: 13px;
+color: rgba(255,255,255,0.45);
+margin-bottom: 22px;
+line-height: 1.5;
+}
+.modal-field { margin-bottom: 16px; }
+.modal-field .field-label { color: rgba(255,255,255,0.4); margin-bottom: 6px; }
+.modal-actions {
+display: flex;
+gap: 10px;
+margin-top: 20px;
+}
+.btn-cancel {
+flex: 1;
+background: rgba(255,255,255,0.06);
+border: 1px solid rgba(255,255,255,0.1);
+border-radius: 10px;
+padding: 13px;
+color: rgba(255,255,255,0.6);
+font-family: ‘Jost’, sans-serif;
+font-size: 14px;
+cursor: pointer;
+}
+.btn-confirm {
+flex: 2;
+background: #25D366;
+border: none;
+border-radius: 10px;
+padding: 13px;
+color: #fff;
+font-family: ‘Jost’, sans-serif;
+font-size: 14px;
+font-weight: 600;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+transition: opacity 0.2s;
+}
+.btn-confirm:hover { opacity: 0.9; }
+
+/* ───── CLIENT SCREEN ───── */
+.client-wrap { padding: 24px 16px 60px; max-width: 600px; margin: 0 auto; }
+
+.client-greeting {
+text-align: center;
+padding: 30px 0 24px;
+}
+.client-greeting .greeting-icon {
+font-size: 40px;
+margin-bottom: 12px;
+}
+.client-greeting h1 {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 28px;
+font-weight: 700;
+color: var(–dark);
+margin-bottom: 6px;
+}
+.client-greeting p {
+font-size: 14px;
+color: var(–text-muted);
+}
+
+.estimate-card {
+background: var(–dark);
+border-radius: 16px;
+overflow: hidden;
+margin-bottom: 16px;
+border: 1px solid var(–border);
+}
+.estimate-header {
+padding: 18px 20px;
+border-bottom: 1px solid rgba(201,168,76,0.15);
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+}
+.estimate-header-left h2 {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 20px;
+font-weight: 700;
+color: var(–gold);
+}
+.estimate-header-left p {
+font-size: 12px;
+color: rgba(255,255,255,0.4);
+margin-top: 2px;
+}
+.estimate-date {
+font-size: 11px;
+color: rgba(255,255,255,0.3);
+text-align: right;
+}
+
+.estimate-works { padding: 8px 0; }
+.estimate-work-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 12px 20px;
+border-bottom: 1px solid rgba(255,255,255,0.04);
+gap: 12px;
+}
+.estimate-work-row:last-child { border-bottom: none; }
+.work-row-name {
+font-size: 14px;
+color: rgba(255,255,255,0.85);
+flex: 1;
+}
+.work-row-qty {
+font-size: 12px;
+color: rgba(255,255,255,0.35);
+white-space: nowrap;
+}
+.work-row-check {
+width: 18px; height: 18px;
+background: rgba(201,168,76,0.15);
+border-radius: 50%;
+display: flex; align-items: center; justify-content: center;
+flex-shrink: 0;
+}
+.work-row-check::after {
+content: ‘’;
+width: 8px; height: 5px;
+border-left: 1.5px solid var(–gold);
+border-bottom: 1.5px solid var(–gold);
+transform: rotate(-45deg) translateY(-1px);
+display: block;
+}
+
+.estimate-total {
+padding: 18px 20px;
+background: rgba(201,168,76,0.07);
+display: flex;
+justify-content: space-between;
+align-items: center;
+border-top: 1px solid rgba(201,168,76,0.2);
+}
+.est-total-label {
+font-size: 13px;
+font-weight: 500;
+letter-spacing: 0.06em;
+text-transform: uppercase;
+color: rgba(255,255,255,0.5);
+}
+.est-total-value {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 30px;
+font-weight: 700;
+color: var(–gold);
+}
+
+.client-note {
+background: rgba(201,168,76,0.06);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 14px 16px;
+font-size: 13px;
+color: var(–text-muted);
+line-height: 1.6;
+text-align: center;
+}
+
+.client-contact-btn {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 10px;
+background: #25D366;
+color: #fff;
+border: none;
+border-radius: var(–radius);
+padding: 15px;
+width: 100%;
+font-family: ‘Jost’, sans-serif;
+font-size: 15px;
+font-weight: 600;
+cursor: pointer;
+margin-top: 16px;
+text-decoration: none;
+transition: opacity 0.2s;
+}
+.client-contact-btn:hover { opacity: 0.9; }
+
+/* ───── BLOCKED SCREEN ───── */
+.blocked-screen {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+min-height: 60vh;
+padding: 40px 20px;
+text-align: center;
+gap: 16px;
+}
+.blocked-icon { font-size: 56px; }
+.blocked-title {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 26px;
+font-weight: 700;
+color: var(–dark);
+}
+.blocked-text {
+font-size: 14px;
+color: var(–text-muted);
+line-height: 1.6;
+max-width: 300px;
+}
+.blocked-call {
+background: var(–gold);
+color: var(–dark);
+border: none;
+border-radius: var(–radius);
+padding: 13px 28px;
+font-family: ‘Jost’, sans-serif;
+font-size: 14px;
+font-weight: 600;
+cursor: pointer;
+text-decoration: none;
+display: inline-block;
+margin-top: 8px;
+}
+
+/* Phone verify */
+.verify-screen {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+min-height: 60vh;
+padding: 40px 20px;
+text-align: center;
+gap: 16px;
+}
+.verify-icon { font-size: 48px; }
+.verify-title {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 24px;
+font-weight: 700;
+color: var(–dark);
+}
+.verify-text {
+font-size: 13px;
+color: var(–text-muted);
+line-height: 1.5;
+max-width: 280px;
+}
+.verify-input-wrap { width: 100%; max-width: 300px; }
+.verify-input {
+width: 100%;
+background: #fff;
+border: 2px solid var(–cream-dark);
+border-radius: var(–radius);
+padding: 13px 16px;
+font-family: ‘Jost’, sans-serif;
+font-size: 16px;
+font-weight: 500;
+color: var(–text);
+text-align: center;
+outline: none;
+letter-spacing: 0.05em;
+transition: border-color 0.2s;
+}
+.verify-input:focus { border-color: var(–gold); }
+.verify-btn {
+width: 100%;
+max-width: 300px;
+background: var(–gold);
+border: none;
+border-radius: var(–radius);
+padding: 13px;
+font-family: ‘Jost’, sans-serif;
+font-size: 14px;
+font-weight: 600;
+color: var(–dark);
+cursor: pointer;
+transition: all 0.2s;
+}
+.verify-btn:hover { background: var(–gold-light); }
+.verify-error {
+font-size: 13px;
+color: #e05a5a;
+display: none;
+}
+.verify-error.show { display: block; }
+
+/* custom work modal */
+.custom-modal {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(10,9,7,0.75);
+z-index: 300;
+align-items: flex-end;
+justify-content: center;
+}
+.custom-modal.open { display: flex; }
+.custom-modal .modal {
+padding: 24px 20px 40px;
+}
+.custom-modal-row {
+display: flex;
+gap: 10px;
+margin-top: 6px;
+}
+.custom-modal-row .field-input { flex: 1; }
+
+/* utils */
+.divider {
+height: 1px;
+background: var(–border);
+margin: 6px 0;
+}
+
+@media (max-width: 400px) {
+.work-item-body { grid-template-columns: 1fr 1fr; }
+}
+</style>
+
+</head>
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+  <div class="logo">Okno<span>Pro</span></div>
+  <div class="header-badge" id="headerBadge">Диагност</div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 1: MASTER (Диагност)
+═══════════════════════════════════ -->
+
+<div class="screen active" id="screenMaster">
+  <div class="master-wrap">
+
+```
+<div class="section-title">Данные клиента</div>
+<div class="client-card">
+  <div class="full-width">
+    <div class="field-label">Имя клиента</div>
+    <input class="field-input" id="clientName" type="text" placeholder="Имя или ФИО">
+  </div>
+  <div>
+    <div class="field-label">Телефон</div>
+    <input class="field-input" id="clientPhone" type="tel" placeholder="+7 777...">
+  </div>
+  <div>
+    <div class="field-label">Адрес / объект</div>
+    <input class="field-input" id="clientAddr" type="text" placeholder="ул., дом, кв.">
+  </div>
+</div>
+
+<div class="section-title">Работы и услуги</div>
+<div class="work-list" id="workList"></div>
+
+<button class="add-btn" onclick="openCustomModal()" style="margin-top:10px">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  Добавить свою позицию
+</button>
+```
+
+  </div>
+
+  <!-- TOTAL BAR -->
+
+  <div class="total-bar">
+    <div class="total-inner">
+      <div class="total-sum">
+        <div class="total-label">Итого</div>
+        <div class="total-value" id="totalValue">0 ₸</div>
+      </div>
+      <button class="send-btn" onclick="openSendModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Отправить
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 2: CLIENT VIEW
+═══════════════════════════════════ -->
+
+<div class="screen" id="screenClient">
+  <!-- Verify phone -->
+  <div id="verifyWrap" class="verify-screen">
+    <div class="verify-icon">🔐</div>
+    <div class="verify-title">Подтверждение</div>
+    <div class="verify-text">Введите последние 4 цифры вашего номера телефона для просмотра расчёта</div>
+    <div class="verify-input-wrap">
+      <input class="verify-input" id="verifyInput" type="tel" maxlength="4" placeholder="_ _ _ _"
+        oninput="checkVerify()" inputmode="numeric">
+    </div>
+    <div class="verify-error" id="verifyError">Неверный код. Проверьте номер телефона.</div>
+    <button class="verify-btn" onclick="checkVerify()">Просмотреть расчёт</button>
+  </div>
+
+  <!-- Actual estimate -->
+
+  <div id="estimateWrap" class="client-wrap" style="display:none">
+    <div class="client-greeting">
+      <div class="greeting-icon">✅</div>
+      <h1 id="greetingName">Здравствуйте!</h1>
+      <p>Ваш расчёт от Okno Pro готов</p>
+    </div>
+
+```
+<div class="estimate-card">
+  <div class="estimate-header">
+    <div class="estimate-header-left">
+      <h2>Смета на работы</h2>
+      <p id="estimateAddr"></p>
+    </div>
+    <div class="estimate-date" id="estimateDate"></div>
+  </div>
+  <div class="estimate-works" id="estimateWorks"></div>
+  <div class="estimate-total">
+    <div class="est-total-label">Итого к оплате</div>
+    <div class="est-total-value" id="estimateTotalValue">0 ₸</div>
+  </div>
+</div>
+
+<div class="client-note">
+  Данный расчёт подготовлен персонально для вас и действителен 7 дней
+</div>
+
+<a id="callMasterBtn" href="#" class="client-contact-btn">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+    <path d="M21 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 11.5 19.79 19.79 0 01.13 2.8 2 2 0 012.11 1h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0121 15.92z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  Позвонить мастеру
+</a>
+```
+
+  </div>
+
+  <!-- Blocked -->
+
+  <div id="blockedWrap" class="blocked-screen" style="display:none">
+    <div class="blocked-icon">🚫</div>
+    <div class="blocked-title">Доступ закрыт</div>
+    <div class="blocked-text">Эта смета была подготовлена для другого клиента и не может быть просмотрена</div>
+    <a href="https://wa.me/77001234567" class="blocked-call">Связаться с Okno Pro</a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SEND MODAL
+═══════════════════════════════════ -->
+
+<div class="modal-overlay" id="sendModal">
+  <div class="modal">
+    <div class="modal-title">Отправить клиенту</div>
+    <div class="modal-sub">Клиент получит ссылку с расчётом.<br>Просмотр только по его номеру телефона.</div>
+    <div class="modal-field">
+      <div class="field-label">Номер клиента</div>
+      <input class="field-input" id="modalPhone" type="tel" placeholder="+7 777 123 45 67">
+    </div>
+    <div class="modal-field">
+      <div class="field-label">Текст сообщения</div>
+      <input class="field-input" id="modalText" type="text" value="Здравствуйте! Ваш расчёт от Okno Pro готов 👇">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeSendModal()">Отмена</button>
+      <button class="btn-confirm" onclick="sendToWhatsApp()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Отправить в WhatsApp
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     CUSTOM WORK MODAL
+═══════════════════════════════════ -->
+
+<div class="custom-modal" id="customModal">
+  <div class="modal">
+    <div class="modal-title">Своя позиция</div>
+    <div class="modal-sub">Добавьте работу, которой нет в списке</div>
+    <div class="modal-field">
+      <div class="field-label">Название работы</div>
+      <input class="field-input" id="customName" type="text" placeholder="Например: Регулировка петель">
+    </div>
+    <div class="custom-modal-row">
+      <div style="flex:1">
+        <div class="field-label">Кол-во</div>
+        <input class="field-input" id="customQty" type="number" placeholder="1" min="1" value="1">
+      </div>
+      <div style="flex:1">
+        <div class="field-label">Цена за ед., ₸</div>
+        <input class="field-input" id="customPrice" type="number" placeholder="0" min="0">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeCustomModal()">Отмена</button>
+      <button class="btn-confirm" style="background:var(--gold);color:var(--dark)" onclick="addCustomWork()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+// PRICE LIST (цены в тенге)
+// ═══════════════════════════════════
+const WORKS = [
+  {
+    id: 'seal',
+    name: 'Замена уплотнителя',
+    type: 'qty', // qty = количество с единицами
+    unit: 'м.п.',
+    pricePerUnit: 1500,
+    defaultQty: 0,
+  },
+  {
+    id: 'handle',
+    name: 'Замена ручки',
+    type: 'qty',
+    unit: 'шт',
+    pricePerUnit: 4500,
+    defaultQty: 0,
+  },
+  {
+    id: 'hinge',
+    name: 'Замена петли',
+    type: 'qty',
+    unit: 'шт',
+    pricePerUnit: 3500,
+    defaultQty: 0,
+  },
+  {
+    id: 'adjust',
+    name: 'Регулировка фурнитуры',
+    type: 'qty',
+    unit: 'окно',
+    pricePerUnit: 2500,
+    defaultQty: 0,
+  },
+  {
+    id: 'glass',
+    name: 'Замена стеклопакета',
+    type: 'qty',
+    unit: 'шт',
+    pricePerUnit: 18000,
+    defaultQty: 0,
+  },
+  {
+    id: 'clean',
+    name: 'Мойка окон',
+    type: 'qty',
+    unit: 'окно',
+    pricePerUnit: 1200,
+    defaultQty: 0,
+  },
+  {
+    id: 'mosquito',
+    name: 'Москитная сетка',
+    type: 'qty',
+    unit: 'шт',
+    pricePerUnit: 8500,
+    defaultQty: 0,
+  },
+  {
+    id: 'foam',
+    name: 'Герметизация / запенивание',
+    type: 'toggle', // toggle = да/нет
+    price: 5000,
+    checked: false,
+  },
+  {
+    id: 'diagnose',
+    name: 'Диагностика (бесплатно)',
+    type: 'toggle',
+    price: 0,
+    checked: true,
+  },
+];
+
+// Custom works added by user
+let customWorks = [];
+
+// State
+let state = {};
+WORKS.forEach(w => {
+  if (w.type === 'qty') state[w.id] = { qty: 0 };
+  if (w.type === 'toggle') state[w.id] = { checked: w.checked };
+});
+
+// ── Render work list ──
+function renderWorkList() {
+  const list = document.getElementById('workList');
+  list.innerHTML = '';
+
+  WORKS.forEach(work => {
+    if (work.type === 'qty') {
+      const qty = state[work.id].qty;
+      const sum = qty * work.pricePerUnit;
+      const el = document.createElement('div');
+      el.className = 'work-item';
+      el.innerHTML = `
+        <div class="work-item-header" onclick="toggleItem('${work.id}')">
+          <div class="work-item-name">${work.name}</div>
+          <div class="work-item-price ${sum > 0 ? 'has-value' : ''}" id="price_${work.id}">
+            ${sum > 0 ? formatMoney(sum) : '— ₸'}
+          </div>
+        </div>
+        <div class="work-item-body" id="body_${work.id}">
+          <div class="qty-field">
+            <div class="qty-label">Кол-во</div>
+            <input class="qty-input" type="number" min="0" placeholder="0"
+              value="${qty || ''}"
+              oninput="updateQty('${work.id}', this.value)"
+              inputmode="numeric">
+          </div>
+          <div class="qty-field">
+            <div class="qty-label">Ед.</div>
+            <input class="qty-input" value="${work.unit}" readonly style="opacity:0.5">
+          </div>
+          <div class="qty-field">
+            <div class="qty-label">Цена / ед.</div>
+            <input class="qty-input" value="${formatMoney(work.pricePerUnit)}" readonly style="opacity:0.5;font-size:12px">
+          </div>
+        </div>
+      `;
+      list.appendChild(el);
+    }
+
+    if (work.type === 'toggle') {
+      const checked = state[work.id].checked;
+      const el = document.createElement('div');
+      el.className = 'work-item';
+      el.innerHTML = `
+        <div class="toggle-row" onclick="toggleCheck('${work.id}')">
+          <div class="toggle-box ${checked ? 'checked' : ''}" id="chk_${work.id}"></div>
+          <div class="toggle-name">${work.name}</div>
+          <div class="toggle-price">${work.price > 0 ? formatMoney(work.price) : 'Бесплатно'}</div>
+        </div>
+      `;
+      list.appendChild(el);
+    }
+  });
+
+  // Custom works
+  customWorks.forEach((cw, i) => {
+    const sum = cw.qty * cw.price;
+    const el = document.createElement('div');
+    el.className = 'work-item';
+    el.innerHTML = `
+      <div class="work-item-header">
+        <div class="work-item-name">${cw.name}</div>
+        <div class="work-item-price has-value">${formatMoney(sum)}</div>
+        <div onclick="removeCustom(${i})" style="margin-left:8px;color:rgba(255,100,100,0.6);font-size:18px;cursor:pointer;line-height:1">×</div>
+      </div>
+    `;
+    list.appendChild(el);
+  });
+
+  updateTotal();
+}
+
+function toggleItem(id) {
+  const body = document.getElementById('body_' + id);
+  body.classList.toggle('open');
+}
+
+function updateQty(id, val) {
+  state[id].qty = parseFloat(val) || 0;
+  const work = WORKS.find(w => w.id === id);
+  const sum = state[id].qty * work.pricePerUnit;
+  const priceEl = document.getElementById('price_' + id);
+  priceEl.textContent = sum > 0 ? formatMoney(sum) : '— ₸';
+  priceEl.className = 'work-item-price' + (sum > 0 ? ' has-value' : '');
+  updateTotal();
+}
+
+function toggleCheck(id) {
+  state[id].checked = !state[id].checked;
+  const box = document.getElementById('chk_' + id);
+  box.className = 'toggle-box' + (state[id].checked ? ' checked' : '');
+  updateTotal();
+}
+
+function updateTotal() {
+  let total = 0;
+  WORKS.forEach(w => {
+    if (w.type === 'qty') total += (state[w.id].qty || 0) * w.pricePerUnit;
+    if (w.type === 'toggle' && state[w.id].checked) total += w.price;
+  });
+  customWorks.forEach(cw => total += cw.qty * cw.price);
+  document.getElementById('totalValue').textContent = formatMoney(total);
+  return total;
+}
+
+// ── Custom work ──
+function openCustomModal() { document.getElementById('customModal').classList.add('open'); }
+function closeCustomModal() { document.getElementById('customModal').classList.remove('open'); }
+function addCustomWork() {
+  const name = document.getElementById('customName').value.trim();
+  const qty = parseFloat(document.getElementById('customQty').value) || 1;
+  const price = parseFloat(document.getElementById('customPrice').value) || 0;
+  if (!name) return;
+  customWorks.push({ name, qty, price });
+  document.getElementById('customName').value = '';
+  document.getElementById('customQty').value = '1';
+  document.getElementById('customPrice').value = '';
+  closeCustomModal();
+  renderWorkList();
+}
+function removeCustom(i) {
+  customWorks.splice(i, 1);
+  renderWorkList();
+}
+
+// ── Send modal ──
+function openSendModal() {
+  const phone = document.getElementById('clientPhone').value.trim();
+  const modalPhone = document.getElementById('modalPhone');
+  if (phone) modalPhone.value = phone;
+  document.getElementById('sendModal').classList.add('open');
+  setTimeout(() => { if (!phone) modalPhone.focus(); }, 300);
+}
+function closeSendModal() { document.getElementById('sendModal').classList.remove('open'); }
+
+function sendToWhatsApp() {
+  const name = document.getElementById('clientName').value.trim() || 'Клиент';
+  const phone = document.getElementById('clientPhone').value.trim();
+  const addr = document.getElementById('clientAddr').value.trim();
+  const msgText = document.getElementById('modalText').value.trim();
+
+  if (!phone) { alert('Введите номер телефона клиента'); return; }
+
+  // Build estimate data
+  const items = [];
+  WORKS.forEach(w => {
+    if (w.type === 'qty' && state[w.id].qty > 0) {
+      items.push({ name: w.name, qty: state[w.id].qty, unit: w.unit });
+    }
+    if (w.type === 'toggle' && state[w.id].checked) {
+      items.push({ name: w.name, qty: 1, unit: 'услуга' });
+    }
+  });
+  customWorks.forEach(cw => items.push({ name: cw.name, qty: cw.qty, unit: 'шт' }));
+
+  const total = updateTotal();
+  const last4 = phone.replace(/\D/g, '').slice(-4);
+  const date = new Date().toLocaleDateString('ru-RU');
+
+  // Encode data into URL hash
+  const payload = {
+    name, addr, date, total, items,
+    last4
+  };
+  const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+
+  // The link: same file + hash
+  const link = window.location.href.split('#')[0] + '#client=' + encoded;
+
+  // Clean phone for WA
+  const waPhone = phone.replace(/\D/g, '');
+  const waText = encodeURIComponent(msgText + '\n\n' + link);
+  const waUrl = 'https://wa.me/' + waPhone + '?text=' + waText;
+
+  closeSendModal();
+  window.open(waUrl, '_blank');
+}
+
+// ═══════════════════════════════════
+// CLIENT VIEW LOGIC
+// ═══════════════════════════════════
+function initClientView() {
+  document.getElementById('screenMaster').classList.remove('active');
+  document.getElementById('screenClient').classList.add('active');
+  document.getElementById('headerBadge').textContent = 'Расчёт';
+}
+
+function checkVerify() {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#client=')) return;
+
+  let payload;
+  try {
+    const encoded = hash.replace('#client=', '');
+    payload = JSON.parse(decodeURIComponent(atob(encoded)));
+  } catch { showBlocked(); return; }
+
+  const input = document.getElementById('verifyInput').value.trim();
+  if (input.length < 4) return;
+
+  if (input !== payload.last4) {
+    document.getElementById('verifyError').classList.add('show');
+    return;
+  }
+
+  showEstimate(payload);
+}
+
+function showEstimate(p) {
+  document.getElementById('verifyWrap').style.display = 'none';
+  document.getElementById('estimateWrap').style.display = 'block';
+
+  document.getElementById('greetingName').textContent = 'Здравствуйте, ' + p.name + '!';
+  document.getElementById('estimateAddr').textContent = p.addr || '';
+  document.getElementById('estimateDate').textContent = p.date;
+
+  const worksEl = document.getElementById('estimateWorks');
+  worksEl.innerHTML = '';
+  p.items.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'estimate-work-row';
+    row.innerHTML = `
+      <div class="work-row-check"></div>
+      <div class="work-row-name">${item.name}</div>
+      <div class="work-row-qty">${item.qty} ${item.unit}</div>
+    `;
+    worksEl.appendChild(row);
+  });
+
+  document.getElementById('estimateTotalValue').textContent = formatMoney(p.total);
+  document.getElementById('callMasterBtn').href = 'https://wa.me/77001234567';
+}
+
+function showBlocked() {
+  document.getElementById('verifyWrap').style.display = 'none';
+  document.getElementById('blockedWrap').style.display = 'flex';
+}
+
+// ═══════════════════════════════════
+// UTILS
+// ═══════════════════════════════════
+function formatMoney(n) {
+  return Number(n).toLocaleString('ru-RU') + ' ₸';
+}
+
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+(function init() {
+  const hash = window.location.hash;
+  if (hash.startsWith('#client=')) {
+    initClientView();
+  } else {
+    renderWorkList();
+  }
+})();
+</script>
+
+</body>
+</html>
